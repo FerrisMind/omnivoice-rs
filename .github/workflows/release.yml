@@ -247,10 +247,12 @@ jobs:
     name: Ubuntu x64 (CUDA 12.6)
     runs-on: ubuntu-24.04
     env:
-      # Build sm_80 cubins plus compute_80 PTX. The cubin runs on sm_80/sm_86/
-      # sm_89 (same major, newer minor); sm_90/sm_100/sm_120 JIT the PTX at load
-      # time, so one binary covers Ampere, Ada, Hopper and Blackwell GPUs.
-      CUDA_COMPUTE_CAP: "80"
+      # Build sm_75 cubins plus compute_75 PTX. The cubin runs on Turing
+      # (sm_75); newer GPUs (sm_80/86/89/90/100/120) JIT the PTX at load time,
+      # so one binary covers RTX 20xx/16xx, 30xx, 40xx, 50xx, A100 and H100.
+      # BF16 kernels require sm_80+, so CUDA releases use F16 (the default)
+      # or F32; Pascal (sm_61) is not supported by the candle kernels.
+      CUDA_COMPUTE_CAP: "75"
 
     steps:
       - name: Clone
@@ -425,10 +427,12 @@ jobs:
     name: Windows x64 (CUDA 12.6)
     runs-on: windows-2022
     env:
-      # Build sm_80 cubins plus compute_80 PTX. The cubin runs on sm_80/sm_86/
-      # sm_89 (same major, newer minor); sm_90/sm_100/sm_120 JIT the PTX at load
-      # time, so one binary covers Ampere, Ada, Hopper and Blackwell GPUs.
-      CUDA_COMPUTE_CAP: "80"
+      # Build sm_75 cubins plus compute_75 PTX. The cubin runs on Turing
+      # (sm_75); newer GPUs (sm_80/86/89/90/100/120) JIT the PTX at load time,
+      # so one binary covers RTX 20xx/16xx, 30xx, 40xx, 50xx, A100 and H100.
+      # BF16 kernels require sm_80+, so CUDA releases use F16 (the default)
+      # or F32; Pascal (sm_61) is not supported by the candle kernels.
+      CUDA_COMPUTE_CAP: "75"
 
     steps:
       - name: Clone
