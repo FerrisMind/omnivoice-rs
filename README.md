@@ -112,7 +112,7 @@ Full 15-scenario CUDA table and CPU folders are in the comparison index.
 | Backend | Status | Notes |
 |---------|:------:|-------|
 | CPU | ✅ | Full inference verified locally; useful for CPU-only runs and debugging |
-| CUDA (NVIDIA) | ✅ | Full inference verified and primary acceleration path |
+| CUDA (NVIDIA) | ✅ | Full inference verified and primary acceleration path; release binaries target sm_80+ (Ampere/Ada/Hopper/Blackwell) |
 | Metal (Apple) | ✅ | GPU backend for macOS; implemented and mirrored in tests |
 
 ## 🛠️ Installation & Setup
@@ -121,7 +121,7 @@ Full 15-scenario CUDA table and CPU folders are in the comparison index.
 
 - Rust toolchain
 - CPU-only inference works; GPU acceleration is optional
-- For CUDA: NVIDIA GPU and compatible driver/toolkit
+- For CUDA: NVIDIA GPU (Ampere or newer, sm_80+) and compatible driver/toolkit; release builds include sm_80 cubins plus compute_80 PTX for newer architectures. Optional `--features cuda-flash-attn` links `candle-flash-attn` for very long sequences (larger binary).
 - For Metal: macOS with Metal support
 - Either a local OmniVoice bundle or network access to download models into the Hugging Face cache
 - Official upstream reference materials available locally

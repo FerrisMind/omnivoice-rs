@@ -247,7 +247,10 @@ jobs:
     name: Ubuntu x64 (CUDA 12.6)
     runs-on: ubuntu-24.04
     env:
-      CUDA_COMPUTE_CAP: "86"
+      # Build sm_80 cubins plus compute_80 PTX. The cubin runs on sm_80/sm_86/
+      # sm_89 (same major, newer minor); sm_90/sm_100/sm_120 JIT the PTX at load
+      # time, so one binary covers Ampere, Ada, Hopper and Blackwell GPUs.
+      CUDA_COMPUTE_CAP: "80"
 
     steps:
       - name: Clone
@@ -292,8 +295,6 @@ jobs:
           cp /usr/local/cuda-12.6/targets/x86_64-linux/lib/libcublas.so* "$DLL_ROOT/" || true
           cp /usr/local/cuda-12.6/targets/x86_64-linux/lib/libcublasLt.so* "$DLL_ROOT/" || true
           cp /usr/local/cuda-12.6/targets/x86_64-linux/lib/libcurand.so* "$DLL_ROOT/" || true
-          cp /usr/local/cuda-12.6/targets/x86_64-linux/lib/libnvrtc.so* "$DLL_ROOT/" || true
-          cp /usr/local/cuda-12.6/nvvm/lib64/libnvvm.so* "$DLL_ROOT/" || true
           if ! compgen -G "$DLL_ROOT/*" > /dev/null; then
             echo "No CUDA runtime shared libraries were collected" >&2
             exit 1
@@ -416,7 +417,10 @@ jobs:
     name: Windows x64 (CUDA 12.6)
     runs-on: windows-2022
     env:
-      CUDA_COMPUTE_CAP: "86"
+      # Build sm_80 cubins plus compute_80 PTX. The cubin runs on sm_80/sm_86/
+      # sm_89 (same major, newer minor); sm_90/sm_100/sm_120 JIT the PTX at load
+      # time, so one binary covers Ampere, Ada, Hopper and Blackwell GPUs.
+      CUDA_COMPUTE_CAP: "80"
 
     steps:
       - name: Clone
@@ -471,11 +475,7 @@ jobs:
             "cudart64_*.dll",
             "cublas64_*.dll",
             "cublasLt64_*.dll",
-            "curand64_*.dll",
-            "nvrtc64_*.dll",
-            "nvrtc-builtins64_*.dll",
-            "nvvm64_*.dll",
-            "culibos*.dll"
+            "curand64_*.dll"
           )
           foreach ($pattern in $patterns) {
             Get-ChildItem (Join-Path $env:CUDA_PATH "bin") -Filter $pattern -ErrorAction SilentlyContinue | Copy-Item -Destination $dllRoot -Force

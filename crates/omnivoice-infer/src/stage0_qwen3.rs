@@ -3,7 +3,7 @@ use std::{
     sync::Arc,
 };
 
-#[cfg(feature = "cuda")]
+#[cfg(feature = "cuda-flash-attn")]
 use candle_core::IndexOp;
 use candle_core::{DType, Module, Tensor};
 use candle_nn::{Activation, Embedding, VarBuilder};
@@ -226,7 +226,7 @@ impl Stage0Qwen3Attention {
         flash_seqlens: Option<&[usize]>,
         scale_f32: f32,
     ) -> Result<Tensor> {
-        #[cfg(feature = "cuda")]
+        #[cfg(feature = "cuda-flash-attn")]
         {
             // Flash-Attention v2 (GQA) for half-precision CUDA. Apply per-row on
             // the unpadded prefix so CFG padding never enters the softmax.
@@ -388,7 +388,7 @@ fn apply_hf_compatible_rms_norm(norm: &RmsNorm, xs: &Tensor) -> Result<Tensor> {
 ///
 /// Prefer one batched `flash_attn` when there is no pad. With CFG padding, run
 /// one flash call per row on the active prefix only (no host-side varlen pack).
-#[cfg(feature = "cuda")]
+#[cfg(feature = "cuda-flash-attn")]
 fn try_flash_attention_per_row(
     q: &Tensor,
     k: &Tensor,
@@ -457,7 +457,7 @@ fn try_flash_attention_per_row(
     Ok(Some(Tensor::cat(&row_outs, 0)?))
 }
 
-#[cfg(not(feature = "cuda"))]
+#[cfg(not(feature = "cuda-flash-attn"))]
 #[allow(dead_code)]
 fn try_flash_attention_per_row(
     _q: &Tensor,

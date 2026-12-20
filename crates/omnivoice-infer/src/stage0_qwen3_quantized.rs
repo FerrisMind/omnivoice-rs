@@ -3,7 +3,7 @@ use std::{
     sync::Arc,
 };
 
-#[cfg(feature = "cuda")]
+#[cfg(feature = "cuda-flash-attn")]
 use candle_core::IndexOp;
 use candle_core::{
     quantized::{GgmlDType, QMatMul, QTensor},
@@ -18,7 +18,7 @@ use crate::{
     stage0_qwen3::{Stage0BackboneOutput, Stage0Qwen3BackboneConfig},
 };
 
-#[cfg(feature = "cuda")]
+#[cfg(feature = "cuda-flash-attn")]
 fn try_flash_attention_per_row(
     q: &Tensor,
     k: &Tensor,
@@ -85,7 +85,7 @@ fn try_flash_attention_per_row(
     Ok(Some(Tensor::cat(&row_outs, 0)?))
 }
 
-#[cfg(not(feature = "cuda"))]
+#[cfg(not(feature = "cuda-flash-attn"))]
 #[allow(dead_code)]
 fn try_flash_attention_per_row(
     _q: &Tensor,
@@ -298,7 +298,7 @@ impl QwenAttention {
         ))?;
         let (q, k) = self.rotary_emb.apply(&q, &k, 0)?;
 
-        #[cfg(feature = "cuda")]
+        #[cfg(feature = "cuda-flash-attn")]
         if let Some(seqlens) = flash_seqlens {
             // Flash-Attention v2 expects half precision. Cast on-demand for quantized path.
             if q.device().is_cuda() {

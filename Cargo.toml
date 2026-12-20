@@ -13,12 +13,12 @@ license = "Apache-2.0"
 authors = ["FerrisMind"]
 
 [workspace.dependencies]
-# FerrisMind candle fork (Vulkan + WGPU), pinned to the latest commit of
-# branch wgpu/vulkan: https://github.com/FerrisMind/candle (658f72bd)
-candle-core = { git = "https://github.com/FerrisMind/candle", rev = "658f72bdab59228ba8f196a8b30a1d84b8060331", version = "0.1.0" }
-candle-nn = { git = "https://github.com/FerrisMind/candle", rev = "658f72bdab59228ba8f196a8b30a1d84b8060331", version = "0.1.0" }
-candle-transformers = { git = "https://github.com/FerrisMind/candle", rev = "658f72bdab59228ba8f196a8b30a1d84b8060331", version = "0.1.0" }
-candle-flash-attn = { git = "https://github.com/FerrisMind/candle", rev = "658f72bdab59228ba8f196a8b30a1d84b8060331", version = "0.11.0" }
+# FerrisMind candle fork (Vulkan + WGPU), pinned to cuda-portable-build on top
+# of wgpu/vulkan 9453a389: https://github.com/FerrisMind/candle (a15dba17)
+candle-core = { git = "https://github.com/FerrisMind/candle", rev = "a15dba178a1f39690388fe7fddce3fe6d700c233", version = "0.1.0" }
+candle-nn = { git = "https://github.com/FerrisMind/candle", rev = "a15dba178a1f39690388fe7fddce3fe6d700c233", version = "0.1.0" }
+candle-transformers = { git = "https://github.com/FerrisMind/candle", rev = "a15dba178a1f39690388fe7fddce3fe6d700c233", version = "0.1.0" }
+candle-flash-attn = { git = "https://github.com/FerrisMind/candle", rev = "a15dba178a1f39690388fe7fddce3fe6d700c233", version = "0.11.0" }
 fslock = "0.2.1"
 half = "2.4.1"
 hound = "3.5.1"
@@ -39,6 +39,7 @@ rand = "0.9.2"
 codegen-units = 1
 debug = "line-tables-only"
 lto = "thin"
+strip = "debuginfo"
 
 [profile.dev]
 opt-level = 1
