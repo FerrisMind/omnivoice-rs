@@ -291,12 +291,20 @@ jobs:
         run: |
           DLL_ROOT="$RUNNER_TEMP/cuda-12.6-runtime"
           mkdir -p "$DLL_ROOT"
-          cp /usr/local/cuda-12.6/targets/x86_64-linux/lib/libcudart.so* "$DLL_ROOT/" || true
-          cp /usr/local/cuda-12.6/targets/x86_64-linux/lib/libcublas.so* "$DLL_ROOT/" || true
-          cp /usr/local/cuda-12.6/targets/x86_64-linux/lib/libcublasLt.so* "$DLL_ROOT/" || true
-          cp /usr/local/cuda-12.6/targets/x86_64-linux/lib/libcurand.so* "$DLL_ROOT/" || true
-          if ! compgen -G "$DLL_ROOT/*" > /dev/null; then
-            echo "No CUDA runtime shared libraries were collected" >&2
+          CUDA_LIB="/usr/local/cuda-12.6/targets/x86_64-linux/lib"
+          # Only the user-space libs the binaries load. cublas needs cublasLt;
+          # nvrtc/nvvm are not imported at runtime. Copy the SONAME symlink
+          # targets once (-L) instead of staging libfoo.so, libfoo.so.12 and
+          # libfoo.so.12.6.x as three full copies.
+          for so in libcudart.so.12 libcublas.so.12 libcublasLt.so.12 libcurand.so.10; do
+            if [[ ! -e "$CUDA_LIB/$so" ]]; then
+              echo "missing $CUDA_LIB/$so" >&2
+              exit 1
+            fi
+            cp -Lv "$CUDA_LIB/$so" "$DLL_ROOT/"
+          done
+          if [[ $(find "$DLL_ROOT" -maxdepth 1 -type f | wc -l) -ne 4 ]]; then
+            echo "expected 4 CUDA runtime libraries in $DLL_ROOT" >&2
             exit 1
           fi
           tar -czvf cudart-omnivoice-${{ steps.tag.outputs.name }}-bin-ubuntu-cuda-12.6-x64.tar.gz -C "$DLL_ROOT" .
