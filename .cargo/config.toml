@@ -1,5 +1,6 @@
-# Candle Q4_K vec_dot is compile-time gated on AVX2/NEON (`#[cfg(target_feature = "avx2")]`).
-# Default rustc x86-64 has no AVX, so GGUF CPU falls back to scalar kernels.
-# native = AVX2+FMA on this Ryzen 3700X. Frame pointers help Windows sampling profilers.
+# Frame pointers help Windows sampling profilers.
+# Do not set target-cpu=native here: CI runners may emit AVX-512 instructions
+# that crash on CPUs without it (e.g. Zen 2 / Ryzen 3700X). Keep the portable
+# default x86-64 baseline so published binaries run on any x86-64 CPU.
 [build]
-rustflags = ["-C", "target-cpu=native", "-C", "force-frame-pointers=yes"]
+rustflags = ["-C", "force-frame-pointers=yes"]

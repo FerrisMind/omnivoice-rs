@@ -17,10 +17,6 @@ env:
   BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
   CARGO_TERM_COLOR: always
   RELEASE_STAGING_PREFIX: omnivoice
-  # Never use target-cpu=native for published binaries: CI runners may emit
-  # AVX-512 instructions that crash on CPUs without it (e.g. Zen 2 / Ryzen 3700X).
-  # Pin a portable x86-64 baseline instead; macOS jobs override this with "".
-  RUSTFLAGS: "-C target-cpu=x86-64-v2"
 
 jobs:
   macos-arm64:
